@@ -5,19 +5,28 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Container from "./container";
 import CategoryCard from "./CategoryCard";
+import EditModal from "./EditModal";
 
-const API = "https://to-dos-api.softclub.tj/api/categories";
+const API = "https://to-dos-api.softclub.tj/api/users";
 
 const getData = async () => {
   const { data } = await axios.get(API);
   return Array.isArray(data.data) ? data.data : [];
 };
 
+async function updateCategory(id, name) {
+
+  await axios.put(API, {id, name})
+  
+}
+
 export default function FirstPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
+  const [editing, setEditing] = useState(null);
+
 
   const {
     data: categories = [],
@@ -26,6 +35,16 @@ export default function FirstPage() {
     error,
   } = useQuery({ queryKey: ["categories"], queryFn: getData });
 
+
+  const updateMutation = useMutation({
+    mutationFn: updateCategory,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["categories"]})
+      setEditing(null)
+    }
+
+  })
+
   const deleteMutation = useMutation({
     mutationFn: removeCategory,
     onSuccess: () => {
@@ -33,8 +52,9 @@ export default function FirstPage() {
     },
   });
 
+
   async function removeCategory(id) {
-    await axios.delete(API, { params: { id } });
+    await axios.delete(`${API}/${id}`);
   }
 
   if (isPending) {
@@ -47,7 +67,7 @@ export default function FirstPage() {
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredCategories = categories.filter((category) =>
-    (category?.name ?? "").toLowerCase().includes(normalizedQuery)
+    (category?.name ?? "").toLowerCase().includes(normalizedQuery),
   );
 
   return (
@@ -64,13 +84,22 @@ export default function FirstPage() {
         {filteredCategories.length > 0 ? (
           <CategoryCard
             dataPr={filteredCategories}
+            onInfo={(category) =>
+              navigate(`/second/${category.id}`, {
+                state: { id: category.id, name: category.name },
+              })
+            }
             onDelete={(id) => deleteMutation.mutate(id)}
             isDeleting={deleteMutation.isPending}
+            onEdit={() => setIsOpenEditModal(true)}
           />
         ) : (
           <p className="mt-6 text-[#616e80]">{t("search.empty")}</p>
         )}
       </div>
+      {editing && <EditModal onClose={() => setEditing(null)} />}
     </Container>
   );
-}
+}    {/* <h1>{category.name}</h1> */}
+    {/* <p>{category.id}</p> */}
+  

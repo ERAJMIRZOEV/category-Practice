@@ -27,4 +27,13 @@ export default {
     save: "Сабт кардан",
     cancel: "Бекор кардан",
   },
+    secondPage: {
+    info: "Маълумот дар бораи категория",
+    id: "ID",
+    name: "Ном",
+    back: "← Бозгашт",
+    loading: "Бор шуда истодааст...",
+    error: "Хатогӣ: {{message}}",
+    notFound: "Категория ёфт нашуд",
+  },
 };

@@ -5,7 +5,7 @@ import Header from "./components/Header";
 import FirstPage from "./components/FirstPage";
 import SecondPage from "./components/SecondPage";
 
-const API = "https://to-dos-api.softclub.tj/api/categories";
+const API = "https://to-dos-api.softclub.tj/api/users";
 
 async function addCategory(newCategory) {
   const res = await axios.post(API, newCategory);
@@ -23,7 +23,7 @@ export default function App() {
   });
 
   const handleAddCategory = (name) => {
-    addMutation.mutate({ name });
+    addMutation.mutate({ name, age: 18, status: true });
   };
 
   return (
@@ -38,6 +38,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<FirstPage />} />
             <Route path="/second/:id" element={<SecondPage />} />
+            
           </Routes>
         </main>
       </div>

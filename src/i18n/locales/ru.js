@@ -27,4 +27,13 @@ export default {
     save: "Сохранить",
     cancel: "Отмена",
   },
+    secondPage: {
+    info: "Информация о категории",
+    id: "ID",
+    name: "Название",
+    back: "← Назад",
+    loading: "Загрузка...",
+    error: "Ошибка: {{message}}",
+    notFound: "Категория не найдена",
+  },
 };

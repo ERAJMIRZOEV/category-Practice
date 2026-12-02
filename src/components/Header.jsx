@@ -1,18 +1,28 @@
 import React, { useState } from "react";
 import Container from "./container";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router-dom";
 
 export default function Header({ onAddCategory, isAdding }) {
+
+  //hooks
   const { t, i18n } = useTranslation();
   const [categoryName, setCategoryName] = useState("");
 
-  const currentLang = (i18n.language || "ru").slice(0, 2);
+
+
+
+  //i18n
+  const currentLang = (i18n.language || "ru").slice(0, 2);  
 
   const handleLangChange = (e) => {
     const nextLang = e.target.value;
     i18n.changeLanguage(nextLang);
     localStorage.setItem("lang", nextLang);
   };
+
+
+  
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -23,8 +33,13 @@ export default function Header({ onAddCategory, isAdding }) {
     setCategoryName("");
   };
 
+  const { pathname } = useLocation();
+  const isHome = pathname === "/";
+
+
   return (
     <div className="bg-linear-to-r from-[#4f46e5] to-[#2563eb] text-white w-full h-[200px]">
+    
       <Container className="flex flex-col gap-12">
         <div className="flex justify-between pt-8">
           <h1 className="font-bold text-[20px]">{t("header.catalog")}</h1>
@@ -45,7 +60,7 @@ export default function Header({ onAddCategory, isAdding }) {
           </div>
         </div>
 
-        <form
+       {isHome && <form
           onSubmit={handleSubmit}
           className="w-[1024px] h-[80px] bg-white rounded-3xl flex items-center justify-center gap-3"
         >
@@ -63,7 +78,7 @@ export default function Header({ onAddCategory, isAdding }) {
           >
             {isAdding ? t("header.adding") : t("header.add")}
           </button>
-        </form>
+        </form>}
       </Container>
     </div>
   );

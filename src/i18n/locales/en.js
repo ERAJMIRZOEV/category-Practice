@@ -27,4 +27,13 @@ export default {
     save: "Save",
     cancel: "Cancel",
   },
+    secondPage: {
+    info: "Category information",
+    id: "ID",
+    name: "Name",
+    back: "← Back",
+    loading: "Loading...",
+    error: "Error: {{message}}",
+    notFound: "Category not found",
+  },
 };
