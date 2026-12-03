@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import Container from "./container";
 import CategoryCard from "./CategoryCard";
 import EditModal from "./EditModal";
+import DeleteModal from "./DeleteModal";
 
 const API = "https://to-dos-api.softclub.tj/api/users";
 
@@ -14,10 +15,8 @@ const getData = async () => {
   return Array.isArray(data.data) ? data.data : [];
 };
 
-async function updateCategory(id, name) {
-
-  await axios.put(API, {id, name})
-  
+async function updateCategory({id, name, age, status}) {
+  await axios.put(`${API}/${id}`, {name, age, status});
 }
 
 export default function FirstPage() {
@@ -26,7 +25,7 @@ export default function FirstPage() {
   const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
   const [editing, setEditing] = useState(null);
-
+  const [deleting, setDeleting] = useState(null);
 
   const {
     data: categories = [],
@@ -35,15 +34,13 @@ export default function FirstPage() {
     error,
   } = useQuery({ queryKey: ["categories"], queryFn: getData });
 
-
   const updateMutation = useMutation({
     mutationFn: updateCategory,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["categories"]})
-      setEditing(null)
-    }
-
-  })
+      queryClient.invalidateQueries({ queryKey: ["categories"] });
+      setEditing(null);
+    },
+  });
 
   const deleteMutation = useMutation({
     mutationFn: removeCategory,
@@ -51,7 +48,6 @@ export default function FirstPage() {
       queryClient.invalidateQueries({ queryKey: ["categories"] });
     },
   });
-
 
   async function removeCategory(id) {
     await axios.delete(`${API}/${id}`);
@@ -89,17 +85,40 @@ export default function FirstPage() {
                 state: { id: category.id, name: category.name },
               })
             }
-            onDelete={(id) => deleteMutation.mutate(id)}
-            isDeleting={deleteMutation.isPending}
-            onEdit={() => setIsOpenEditModal(true)}
+            onDelete={(category) => setDeleting(category)}
+            onEdit={(category) => setEditing(category)}
           />
         ) : (
           <p className="mt-6 text-[#616e80]">{t("search.empty")}</p>
         )}
       </div>
-      {editing && <EditModal onClose={() => setEditing(null)} />}
+      {editing && (
+        <EditModal
+          category={editing}
+          isSaving={updateMutation.isPending}
+          onClose={() => setEditing(null)}
+          onSave={(name) => updateMutation.mutate({ ...editing, name })}
+        />
+      )}
+
+      {deleting && (
+        <DeleteModal
+          category={deleting}
+          isDeleting={deleteMutation.isPending}
+          onClose={() => setDeleting(null)}
+          onConfirm={() =>
+            deleteMutation.mutate(deleting.id, {
+              onSuccess: () => setDeleting(null),
+            })
+          }
+        />
+      )}
     </Container>
   );
-}    {/* <h1>{category.name}</h1> */}
-    {/* <p>{category.id}</p> */}
-  
+}
+{
+  /* <h1>{category.name}</h1> */
+}
+{
+  /* <p>{category.id}</p> */
+}

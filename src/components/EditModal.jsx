@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-export default function EditModal({ onClose }) {
+export default function EditModal({ category, onClose, onSave, isSaving }) {
+
+  const [name, setName] = useState(category.name);
 
     const { t, i18n } = useTranslation();
 
@@ -22,6 +25,8 @@ export default function EditModal({ onClose }) {
         </div>
 
         <input
+          value={name}
+          onChange={(e)=> setName(e.target.value)}
           className="mt-6 h-[48px] w-full rounded-full border-2 border-[#cfd7e2] bg-white pl-6 text-[#616e80] transition-colors duration-200 focus:border-[#4b5767] focus:outline-none"
           placeholder={t("modal.editTitle")}
           type="text"
@@ -36,6 +41,7 @@ export default function EditModal({ onClose }) {
             {t("modal.cancel")}
           </button>
           <button
+            onClick={() => onSave(name.trim())}
             type="button"
             className="h-[44px] flex-1 cursor-pointer rounded-full bg-[#4f46e5] text-[14px] font-bold text-white transition-colors duration-150 hover:bg-[#4338ca]"
           >

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-export default function CategoryCard({ dataPr, onInfo, onEdit, onDelete, isDeleting }) {
+export default function CategoryCard({ dataPr, onInfo, onEdit, onDelete }) {
 
     const { t, i18n } = useTranslation();
 
@@ -32,11 +32,10 @@ export default function CategoryCard({ dataPr, onInfo, onEdit, onDelete, isDelet
               {t("card.edit")}
             </button>
             <button
-              onClick={() => onDelete(el.id)}
-              disabled={isDeleting}
+              onClick={() => onDelete(el)}
               className='w-[134px] h-[40px] bg-[#fff1f2] text-[#e11d48] rounded-4xl text-[14px] font-bold transition-colors hover:bg-[#e11d48] hover:text-white cursor-pointer disabled:opacity-50'
             >
-              {isDeleting ? t("card.deleting"): t("card.delete")}
+              {t("card.delete")}
             </button>
           </div>
 
