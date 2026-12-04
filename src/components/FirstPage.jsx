@@ -7,6 +7,8 @@ import Container from "./container";
 import CategoryCard from "./CategoryCard";
 import EditModal from "./EditModal";
 import DeleteModal from "./DeleteModal";
+import { CircularProgress, Alert, Box, Snackbar } from "@mui/material";
+
 
 const API = "https://to-dos-api.softclub.tj/api/users";
 
@@ -26,6 +28,7 @@ export default function FirstPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const [ snack, setSnack ] = useState({open: false, message: "", severity: "success"})
 
   const {
     data: categories = [],
@@ -42,24 +45,38 @@ export default function FirstPage() {
     },
   });
 
+
+  const showSnack = (message, severity = "success")=> setSnack({open: true, message, severity})
+
+
+
   const deleteMutation = useMutation({
     mutationFn: removeCategory,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["categories"] });
+      showSnack("Категория удалена");
     },
   });
 
   async function removeCategory(id) {
+
     await axios.delete(`${API}/${id}`);
   }
 
-  if (isPending) {
-    return <p>{t("status.loading")}</p>;
-  }
-
-  if (isError) {
-    return <p>{t("status.error", { message: error.message })}</p>;
-  }
+if (isPending) {
+  return (
+    <Box sx={{ display: "flex", justifyContent: "center", mt: 10 }}>
+      <CircularProgress />
+    </Box>
+  );
+}
+if (isError) {
+  return (
+    <Alert severity="error" sx={{ mt: 4 }}>
+      {t("status.error", { message: error.message })}
+    </Alert>
+  );
+}
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredCategories = categories.filter((category) =>
@@ -113,6 +130,17 @@ export default function FirstPage() {
           }
         />
       )}
+      <Snackbar
+      sx
+  open={snack.open}
+  autoHideDuration={3000}
+  onClose={() => setSnack({ ...snack, open: false })}
+  anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+>
+  <Alert severity={snack.severity} variant="filled" onClose={() => setSnack({ ...snack, open: false })}>
+    {snack.message}
+  </Alert>
+</Snackbar>
     </Container>
   );
 }
