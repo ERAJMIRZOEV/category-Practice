@@ -1,3 +1,4 @@
+import { Button } from "@mui/material";
 import React from "react";
 
 export default function DeleteModal({
@@ -40,16 +41,25 @@ export default function DeleteModal({
         </div>
 
         <div className="flex gap-5">
-          <button className="w-[182px] h-[48px]  bg-[#f1f5f9] text-[#475569] rounded-[999px] font-bold">
+          <Button
+            variant="outlined"
+            onClick={onClose}
+            disabled={isDeleting}
+            sx={{ width: 182, height: 48 }}
+          >
             Отмена
-          </button>
-          <button
+          </Button>
+
+          
+          <Button
+            variant="contained"
+            color="error"
             onClick={onConfirm}
             disabled={isDeleting}
-            className="w-[182px] h-[48px] bg-[#ef4444] text-[#ffffff] rounded-[999px] font-bold"
+            sx={{ width: 182, height: 48 }}
           >
             {isDeleting ? "Удаление..." : "Удалить"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

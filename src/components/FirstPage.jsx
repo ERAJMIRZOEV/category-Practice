@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -8,17 +8,21 @@ import CategoryCard from "./CategoryCard";
 import EditModal from "./EditModal";
 import DeleteModal from "./DeleteModal";
 import { CircularProgress, Alert, Box, Snackbar } from "@mui/material";
-
+import useDebounce from "../hooks/useDebounce";
 
 const API = "https://to-dos-api.softclub.tj/api/users";
 
+
+//get
 const getData = async () => {
   const { data } = await axios.get(API);
   return Array.isArray(data.data) ? data.data : [];
 };
 
-async function updateCategory({id, name, age, status}) {
-  await axios.put(`${API}/${id}`, {name, age, status});
+
+//edit
+async function updateCategory({ id, name, age, status }) {
+  await axios.put(`${API}/${id}`, { name, age, status });
 }
 
 export default function FirstPage() {
@@ -28,27 +32,54 @@ export default function FirstPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
-  const [ snack, setSnack ] = useState({open: false, message: "", severity: "success"})
-
-  const {
+  const [snack, setSnack] = useState({
+    open: false,
+    message: "",
+    severity: "success",
+  });
+  const debouncedQuery = useDebounce(searchQuery, 600);
+  
+  
+  
+  
+//Get cache
+const {
     data: categories = [],
     isPending,
     isError,
     error,
   } = useQuery({ queryKey: ["categories"], queryFn: getData });
 
+
+
+
+  //Edit
   const updateMutation = useMutation({
     mutationFn: updateCategory,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["categories"] });
       setEditing(null);
+      showSnack("Изменения сохранены");
     },
+    onError: ()=> showSnack("Не удалось сохранить", "error")
   });
 
+  
 
-  const showSnack = (message, severity = "success")=> setSnack({open: true, message, severity})
 
 
+
+
+  const showSnack = (message, severity = "success") =>
+    setSnack({ open: true, message, severity });
+
+
+
+
+//Удаление
+  async function removeCategory(id) {
+    await axios.delete(`${API}/${id}`);
+  }
 
   const deleteMutation = useMutation({
     mutationFn: removeCategory,
@@ -58,27 +89,25 @@ export default function FirstPage() {
     },
   });
 
-  async function removeCategory(id) {
 
-    await axios.delete(`${API}/${id}`);
+  if (isPending) {
+    return (
+      <Box sx={{ display: "flex", justifyContent: "center", mt: 10 }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+  if (isError) {
+    return (
+      <Alert severity="error" sx={{ mt: 4 }}>
+        {t("status.error", { message: error.message })}
+      </Alert>
+    );
   }
 
-if (isPending) {
-  return (
-    <Box sx={{ display: "flex", justifyContent: "center", mt: 10 }}>
-      <CircularProgress />
-    </Box>
-  );
-}
-if (isError) {
-  return (
-    <Alert severity="error" sx={{ mt: 4 }}>
-      {t("status.error", { message: error.message })}
-    </Alert>
-  );
-}
-
-  const normalizedQuery = searchQuery.trim().toLowerCase();
+  //Search
+  
+  const normalizedQuery = debouncedQuery.trim().toLowerCase();
   const filteredCategories = categories.filter((category) =>
     (category?.name ?? "").toLowerCase().includes(normalizedQuery),
   );
@@ -120,27 +149,31 @@ if (isError) {
 
       {deleting && (
         <DeleteModal
-          category={deleting}
-          isDeleting={deleteMutation.isPending}
-          onClose={() => setDeleting(null)}
-          onConfirm={() =>
-            deleteMutation.mutate(deleting.id, {
-              onSuccess: () => setDeleting(null),
+        category={deleting}
+        isDeleting={deleteMutation.isPending}
+        onClose={() => setDeleting(null)}
+        onConfirm={() =>
+          deleteMutation.mutate(deleting.id, {
+            onSuccess: () => setDeleting(null),
             })
           }
         />
       )}
       <Snackbar
-      sx
-  open={snack.open}
-  autoHideDuration={3000}
-  onClose={() => setSnack({ ...snack, open: false })}
-  anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
->
-  <Alert severity={snack.severity} variant="filled" onClose={() => setSnack({ ...snack, open: false })}>
-    {snack.message}
-  </Alert>
-</Snackbar>
+        open={snack.open}
+        autoHideDuration={3000}
+        onClose={() => setSnack({ ...snack, open: false })}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        >
+        <Alert
+          severity={snack.severity}
+          variant="filled"
+          onClose={() => setSnack({ ...snack, open: false })}
+          sx={{borderRadius: "999px"}}
+        >
+          {snack.message}
+        </Alert>
+      </Snackbar>
     </Container>
   );
 }

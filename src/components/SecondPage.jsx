@@ -2,6 +2,7 @@ import axios from 'axios'
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@mui/material';
 const API = 'https://to-dos-api.softclub.tj/api/users';
 
 
@@ -48,7 +49,23 @@ export default function SecondPage() {
           <p className='font-bold'>{category.id}</p>
         </div>
 
-        <button onClick={() => navigate(-1)} className='w-[160px] h-[48px] ml-[-330px]  bg-linear-135 from-[#4f46e5] to-[#2563eb] rounded-4xl self-center text-white text-[14px] font-bold transition-colors hover:from-[#4338ca] hover:to-[#1d4ed8] cursor-pointer'>{t("secondPage.back")}</button>
+      
+           <Button
+  variant="contained"
+  onClick={() => navigate(-1)}
+  sx={{
+    width: 160,
+    height: 48,
+    ml: "-330px",
+    alignSelf: "center",
+    bgcolor: "#4f46e5",
+    "&:hover": { bgcolor: "#4338ca" },
+  }}
+>
+  {t("secondPage.back")}
+</Button>
+
+
       </div>
 
     </div>

@@ -4,6 +4,10 @@ import { Route, Routes } from "react-router-dom";
 import Header from "./components/Header";
 import FirstPage from "./components/FirstPage";
 import SecondPage from "./components/SecondPage";
+import { useState } from "react";
+import { Alert, Snackbar } from "@mui/material";
+import { Button } from "@mui/material";
+
 
 const API = "https://to-dos-api.softclub.tj/api/users";
 
@@ -15,13 +19,26 @@ async function addCategory(newCategory) {
 export default function App() {
   const queryClient = useQueryClient();
 
+  //Snack
+  const [snack, setSnack] = useState({
+    open: false,
+    message: "",
+    severity: "success",
+  });
+  const showSnack = (message, severity = "success") =>
+    setSnack({ open: true, message, severity });
+
+  //Add
   const addMutation = useMutation({
     mutationFn: addCategory,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["categories"] });
+      showSnack("Изменения сохранены");
     },
+    onError: ()=> showSnack("Не удалось добавить", "error")
   });
 
+  //Add
   const handleAddCategory = (name) => {
     addMutation.mutate({ name, age: 18, status: true });
   };
@@ -38,10 +55,24 @@ export default function App() {
           <Routes>
             <Route path="/" element={<FirstPage />} />
             <Route path="/second/:id" element={<SecondPage />} />
-            
           </Routes>
         </main>
       </div>
+      <Snackbar
+        open={snack.open}
+        autoHideDuration={3000}
+        onClose={() => setSnack({ ...snack, open: false })}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          severity={snack.severity}
+          variant="filled"
+          onClose={() => setSnack({ ...snack, open: false })}
+          sx={{ borderRadius: "999px" }}
+        >
+          {snack.message}
+        </Alert>
+      </Snackbar>
     </div>
   );
 }
