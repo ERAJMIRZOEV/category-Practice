@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import Container from "./container";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
-import { Button } from "@mui/material";
+import { Button, MenuItem, Select } from "@mui/material";
 
 export default function Header({ onAddCategory, isAdding }) {
   //hooks
@@ -40,21 +40,25 @@ export default function Header({ onAddCategory, isAdding }) {
             <h1 className="bg-white/15 text-[14px] inline-flex items-center justify-center font-bold text-center rounded-[999px] w-[120px] h-[40px]">
               {t("header.categories")}
             </h1>
-            <select
-              value={currentLang}
-              onChange={handleLangChange}
-              className="bg-white/15 text-white text-[14px] font-bold rounded-[999px] px-5 h-[40px] cursor-pointer transition-colors duration-200 focus:outline- hover:bg-white/45  hover:text-black"
-            >
-              <option value="ru" className="text-[#0f172a]">
-                RU
-              </option>
-              <option value="en" className="text-[#0f172a]">
-                EN
-              </option>
-              <option value="tj" className="text-[#0f172a]">
-                TJ
-              </option>
-            </select>
+            <Select
+  value={currentLang}
+  onChange={handleLangChange}
+  sx={{
+    height: 40,
+    borderRadius: "999px",
+    bgcolor: "rgba(255,255,255,0.15)",
+    color: "white",
+    fontSize: 14,
+    fontWeight: 700,
+    "& fieldset": { border: "none" },
+    "&:hover": { bgcolor: "rgba(255,255,255,0.45)", color: "black" },
+    "& .MuiSelect-icon": { color: "inherit" },
+  }}
+>
+  <MenuItem value="ru">RU</MenuItem>
+  <MenuItem value="en">EN</MenuItem>
+  <MenuItem value="tj">TJ</MenuItem>
+</Select>
           </div>
         </div>
 

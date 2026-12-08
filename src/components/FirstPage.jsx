@@ -7,18 +7,22 @@ import Container from "./container";
 import CategoryCard from "./CategoryCard";
 import EditModal from "./EditModal";
 import DeleteModal from "./DeleteModal";
-import { CircularProgress, Alert, Box, Snackbar } from "@mui/material";
+import {
+  CircularProgress,
+  Alert,
+  Box,
+  Snackbar,
+  TextField,
+} from "@mui/material";
 import useDebounce from "../hooks/useDebounce";
 
 const API = "https://to-dos-api.softclub.tj/api/users";
-
 
 //get
 const getData = async () => {
   const { data } = await axios.get(API);
   return Array.isArray(data.data) ? data.data : [];
 };
-
 
 //edit
 async function updateCategory({ id, name, age, status }) {
@@ -38,20 +42,14 @@ export default function FirstPage() {
     severity: "success",
   });
   const debouncedQuery = useDebounce(searchQuery, 600);
-  
-  
-  
-  
-//Get cache
-const {
+
+  //Get cache
+  const {
     data: categories = [],
     isPending,
     isError,
     error,
   } = useQuery({ queryKey: ["categories"], queryFn: getData });
-
-
-
 
   //Edit
   const updateMutation = useMutation({
@@ -61,22 +59,13 @@ const {
       setEditing(null);
       showSnack("Изменения сохранены");
     },
-    onError: ()=> showSnack("Не удалось сохранить", "error")
+    onError: () => showSnack("Не удалось сохранить", "error"),
   });
-
-  
-
-
-
-
 
   const showSnack = (message, severity = "success") =>
     setSnack({ open: true, message, severity });
 
-
-
-
-//Удаление
+  //Удаление
   async function removeCategory(id) {
     await axios.delete(`${API}/${id}`);
   }
@@ -88,7 +77,6 @@ const {
       showSnack("Категория удалена");
     },
   });
-
 
   if (isPending) {
     return (
@@ -106,7 +94,7 @@ const {
   }
 
   //Search
-  
+
   const normalizedQuery = debouncedQuery.trim().toLowerCase();
   const filteredCategories = categories.filter((category) =>
     (category?.name ?? "").toLowerCase().includes(normalizedQuery),
@@ -114,13 +102,26 @@ const {
 
   return (
     <Container>
-      <input
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        className="w-[1024px] h-[48px] rounded-[999px] mt-6 pl-6 bg-[white] transition-colors focus:outline-[#ced6e1] text-[#616e80]"
-        placeholder={t("search.placeholder")}
-        type="text"
-      />
+      <TextField
+  fullWidth
+  value={searchQuery}
+  onChange={(e) => setSearchQuery(e.target.value)}
+  placeholder={t("search.placeholder")}
+  sx={{
+    maxWidth: 1024,
+    mt: 3,
+    "& .MuiOutlinedInput-root": {
+      height: 48,
+      borderRadius: "999px",
+      bgcolor: "white",
+      color: "#616e80",
+      "& fieldset": { borderColor: "transparent" },
+      "&:hover fieldset": { borderColor: "#ced6e1" },
+      "&.Mui-focused fieldset": { borderColor: "#ced6e1", borderWidth: 2 },
+    },
+    "& .MuiOutlinedInput-input": { pl: "24px" },
+  }}
+/>
 
       <div>
         {filteredCategories.length > 0 ? (
@@ -149,12 +150,12 @@ const {
 
       {deleting && (
         <DeleteModal
-        category={deleting}
-        isDeleting={deleteMutation.isPending}
-        onClose={() => setDeleting(null)}
-        onConfirm={() =>
-          deleteMutation.mutate(deleting.id, {
-            onSuccess: () => setDeleting(null),
+          category={deleting}
+          isDeleting={deleteMutation.isPending}
+          onClose={() => setDeleting(null)}
+          onConfirm={() =>
+            deleteMutation.mutate(deleting.id, {
+              onSuccess: () => setDeleting(null),
             })
           }
         />
@@ -164,12 +165,12 @@ const {
         autoHideDuration={3000}
         onClose={() => setSnack({ ...snack, open: false })}
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        >
+      >
         <Alert
           severity={snack.severity}
           variant="filled"
           onClose={() => setSnack({ ...snack, open: false })}
-          sx={{borderRadius: "999px"}}
+          sx={{ borderRadius: "999px" }}
         >
           {snack.message}
         </Alert>

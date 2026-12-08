@@ -6,6 +6,7 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: "999px",
+          textTransform: "none",
         },
       },
     },
