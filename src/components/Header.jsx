@@ -70,7 +70,7 @@ export default function Header({ onAddCategory, isAdding }) {
             <input
               onChange={(e) => setCategoryName(e.target.value)}
               value={categoryName}
-              className="w-full min-w-0 h-[48px] bg-[#f1f5f9] text-[#616e80] pl-5 rounded-[999px] border border-transparent focus:outline-none focus:border-[#6366f1] transition-colors duration-200"
+              className="w-full m-auto min-w-0 h-[48px] bg-[#f1f5f9] text-[#616e80] pl-5 rounded-[999px] border border-transparent focus:outline-none focus:border-[#6366f1] transition-colors duration-200"
               placeholder={t("header.categoryNamePlaceholder")}
               type="text"
             />

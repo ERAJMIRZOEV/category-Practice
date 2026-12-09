@@ -14,7 +14,9 @@ export default function DeleteModal({ category, onClose, onConfirm, isDeleting }
           backdropFilter: "blur(4px)",
         },
         "& .MuiDialog-paper": {
-          width: 440,
+          width: "100%",
+          m: 2,
+          maxWidth: 440,
           borderRadius: "28px",
           p: "28px",
           m: 0,
