@@ -1,16 +1,13 @@
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
-import { Dialog, TextField, Button, IconButton, Typography } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
+import { Dialog, Button, Typography } from "@mui/material";
+import { Trans, useTranslation } from "react-i18next";
 
-export default function EditModal({ category, onClose, onSave, isSaving }) {
+export default function DeleteModal({ category, onClose, onConfirm, isDeleting }) {
   const { t } = useTranslation();
-  const [name, setName] = useState(category.name);
 
   return (
     <Dialog
       open
-      onClose={onClose}
+      onClose={isDeleting ? undefined : onClose}
       sx={{
         "& .MuiBackdrop-root": {
           backgroundColor: "rgba(15, 23, 42, 0.5)",
@@ -21,52 +18,54 @@ export default function EditModal({ category, onClose, onSave, isSaving }) {
           borderRadius: "28px",
           p: "28px",
           m: 0,
+          boxShadow: "0 24px 60px #0f172a40",
+          alignItems: "center",
+          textAlign: "center",
         },
       }}
     >
-      <div className="flex items-center justify-between">
-        <Typography fontWeight="bold">{t("modal.editTitle")}</Typography>
-        <IconButton
-          onClick={onClose}
-          aria-label="Закрыть"
-          sx={{
-            width: 32,
-            height: 32,
-            bgcolor: "#f1f5f9",
-            color: "#64748b",
-            "&:hover": { bgcolor: "#e2e8f0", color: "#0f172a" },
-          }}
+      {/* Иконка корзины */}
+      <div className="flex h-[64px] w-[64px] items-center justify-center rounded-full bg-[#fee2e2]">
+        <svg
+          width="32"
+          height="32"
+          viewBox="0 0 24 24"
+          fill="none"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          <CloseIcon sx={{ fontSize: 16 }} />
-        </IconButton>
+          <path
+            d="M6 7h12l-.8 12.1a2 2 0 0 1-2 1.9H8.8a2 2 0 0 1-2-1.9L6 7Z"
+            fill="#ef4444"
+            fillOpacity="0.18"
+            stroke="#ef4444"
+          />
+          <path d="M4 7h16" stroke="#ef4444" />
+          <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" stroke="#ef4444" />
+          <path d="M10 11v6M14 11v6" stroke="#dc2626" />
+        </svg>
       </div>
 
-      <TextField
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        placeholder={t("modal.editTitle")}
-        fullWidth
-        sx={{
-          mt: 3,
-          "& .MuiOutlinedInput-root": {
-            height: 48,
-            borderRadius: "999px",
-            bgcolor: "white",
-            color: "#616e80",
-            "& fieldset": { borderColor: "#cfd7e2", borderWidth: 2 },
-            "&:hover fieldset": { borderColor: "#cfd7e2" },
-            "&.Mui-focused fieldset": { borderColor: "#4b5767", borderWidth: 2 },
-          },
-          "& .MuiOutlinedInput-input": { pl: "20px" },
-        }}
-      />
+      <Typography variant="h6" fontWeight="bold" sx={{ mt: 2 }}>
+        {t("deleteModal.title")}
+      </Typography>
 
-      <div className="mt-6 flex gap-3">
+      <Typography sx={{ mt: 1, color: "#64748b" }}>
+        <Trans
+          i18nKey="deleteModal.confirmation"
+          values={{ name: category.name }}
+          components={{ strong: <b style={{ color: "#0f172a" }} /> }}
+        />
+      </Typography>
+
+      <div className="mt-6 flex w-full gap-3">
         <Button
           onClick={onClose}
+          disabled={isDeleting}
           fullWidth
           sx={{
-            height: 44,
+            height: 48,
             bgcolor: "#f1f5f9",
             color: "#475569",
             "&:hover": { bgcolor: "#e2e8f0" },
@@ -75,17 +74,17 @@ export default function EditModal({ category, onClose, onSave, isSaving }) {
           {t("modal.cancel")}
         </Button>
         <Button
-          onClick={() => onSave(name.trim())}
-          disabled={isSaving || name.trim().length < 2}
+          onClick={onConfirm}
+          disabled={isDeleting}
           fullWidth
           sx={{
-            height: 44,
-            bgcolor: "#4f46e5",
+            height: 48,
+            bgcolor: "#ef4444",
             color: "white",
-            "&:hover": { bgcolor: "#4338ca" },
+            "&:hover": { bgcolor: "#dc2626" },
           }}
         >
-          {t("modal.save")}
+          {isDeleting ? t("deleteModal.deleting") : t("deleteModal.delete")}
         </Button>
       </div>
     </Dialog>

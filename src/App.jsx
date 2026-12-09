@@ -7,6 +7,8 @@ import SecondPage from "./components/SecondPage";
 import { useState } from "react";
 import { Alert, Snackbar } from "@mui/material";
 import { Button } from "@mui/material";
+import { useTranslation } from "react-i18next";
+
 
 
 const API = "https://to-dos-api.softclub.tj/api/users";
@@ -17,6 +19,7 @@ async function addCategory(newCategory) {
 }
 
 export default function App() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   //Snack
@@ -33,9 +36,9 @@ export default function App() {
     mutationFn: addCategory,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["categories"] });
-      showSnack("Изменения сохранены");
+      showSnack(t("snackbar.categoryAdded"));
     },
-    onError: ()=> showSnack("Не удалось добавить", "error")
+    onError: ()=> showSnack(t("snackbar.addCategoryFailed"), "error")
   });
 
   //Add

@@ -27,6 +27,20 @@ export default {
     save: "Save",
     cancel: "Cancel",
   },
+  deleteModal: {
+    title: "Delete category?",
+    confirmation: "Are you sure you want to delete “<strong>{{name}}</strong>”?",
+    delete: "Delete",
+    deleting: "Deleting...",
+  },
+  snackbar: {
+    categoryAdded: "Category added",
+    addCategoryFailed: "Failed to add category",
+    changesSaved: "Changes saved",
+    saveFailed: "Failed to save",
+    categoryDeleted: "Category deleted",
+    deleteFailed: "Failed to delete",
+  },
     secondPage: {
     info: "Category information",
     id: "ID",

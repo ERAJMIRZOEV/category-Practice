@@ -4,7 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 const API = 'https://to-dos-api.softclub.tj/api/users';
 import { Card, Box, Typography, Avatar, Button, Divider, Grid } from "@mui/material";
-
+import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 
 export default function SecondPage() {
 
@@ -78,7 +78,7 @@ export default function SecondPage() {
           onClick={() => navigate(-1)}
           sx={{ mt: 3, width: 160, height: 48, textTransform: "none" }}
         >
-          {t("secondPage.back")}
+         <ArrowBackIosIcon fontSize='small'/>  {t("secondPage.back")}
         </Button>
       </Grid>
     </Grid>

@@ -57,9 +57,9 @@ export default function FirstPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["categories"] });
       setEditing(null);
-      showSnack("Изменения сохранены");
+      showSnack(t("snackbar.changesSaved"));
     },
-    onError: () => showSnack("Не удалось сохранить", "error"),
+    onError: () => showSnack(t("snackbar.saveFailed"), "error"),
   });
 
   const showSnack = (message, severity = "success") =>
@@ -74,8 +74,9 @@ export default function FirstPage() {
     mutationFn: removeCategory,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["categories"] });
-      showSnack("Категория удалена");
+      showSnack(t("snackbar.categoryDeleted"));
     },
+      onError: () => showSnack(t("snackbar.deleteFailed"), "error")
   });
 
   if (isPending) {
@@ -177,10 +178,4 @@ export default function FirstPage() {
       </Snackbar>
     </Container>
   );
-}
-{
-  /* <h1>{category.name}</h1> */
-}
-{
-  /* <p>{category.id}</p> */
 }

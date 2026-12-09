@@ -1,61 +1,88 @@
-# Categories CRUD (React + TanStack Query + i18next)
+Catalog (React + MUI + TanStack Query)
 
-Приложение для просмотра, создания, редактирования, удаления и поиска категорий с поддержкой переключения языка (`RU / EN`) и страницей деталей категории.
+Учебное приложение со списком записей, поиском, добавлением, редактированием, удалением и страницей деталей. Интерфейс на трёх языках (RU / EN / TJ), на компонентах MUI.
 
-## Стек
-- React + Vite
-- React Router DOM
-- TanStack Query (`@tanstack/react-query`) + Devtools
-- `i18next` + `react-i18next`
-- Axios
-- Tailwind CSS
+В интерфейсе записи называются «категориями», но данные приходят из раздела Users нового API (id и name).
 
-## Запуск проекта
-```bash
+Стек
+React + Vite
+MUI (@mui/material, @mui/icons-material)
+React Router DOM
+TanStack Query (@tanstack/react-query)
+Axios
+Tailwind CSS v4 (для отступов и раскладки)
+i18next + react-i18next
+Запуск проекта
+bash
 npm install
 npm run dev
-```
 
-## Структура проекта
-```text
+Приложение открывается на http://localhost:5173.
+
+Структура проекта
+text
 router/
 ├── public/
 ├── src/
-│   ├── api/
-│   │   └── categories.js          # 5 запросов к /api/categories (GET, POST, PUT, DELETE, GET /:id)
-│   ├── i18n/
-│   │   ├── index.js               # инициализация i18next
-│   │   └── locales/
-│   │       ├── ru.json            # русский словарь
-│   │       └── en.json            # английский словарь
 │   ├── components/
-│   │   ├── Header.jsx             # шапка с градиентом, навигацией и переключателем языка
-│   │   ├── LanguageSwitcher.jsx   # переключатель RU / EN
-│   │   ├── CategoryForm.jsx       # панель добавления / редактирования категории
-│   │   └── CategoryItem.jsx       # карточка категории с кнопками Info, Изменить, Удалить
-│   ├── pages/
-│   │   ├── FirstPage.jsx          # добавление, поиск и сетка категорий (3 колонки на десктопе)
-│   │   └── SecondPage.jsx         # карточка выбранной категории и кнопка «← Назад»
-│   ├── App.jsx
+│   │   ├── CategoryCard.jsx    # карточка: Подробнее, Изменить, Удалить
+│   │   ├── container.jsx       # общий контейнер страницы
+│   │   ├── DeleteModal.jsx     # окно подтверждения удаления (MUI Dialog)
+│   │   ├── EditModal.jsx       # окно редактирования (MUI Dialog)
+│   │   ├── FirstPage.jsx       # список, поиск, удаление, редактирование
+│   │   ├── Header.jsx          # шапка, форма добавления, выбор языка
+│   │   └── SecondPage.jsx      # детали записи по id (MUI Card)
+│   ├── hooks/
+│   │   └── useDebounce.js      # задержка поиска
+│   ├── i18n/
+│   │   ├── locales/
+│   │   │   ├── ru.js
+│   │   │   ├── en.js
+│   │   │   └── tj.js
+│   │   └── index.js            # настройка i18next
+│   ├── App.jsx                 # маршруты и добавление записи
+│   ├── theme.js                # тема MUI (кнопки без заглавных букв)
+│   ├── index.css               # Tailwind, шрифт, анимация animate-rise
 │   └── main.jsx
+├── index.html
 ├── package.json
-├── README.md
 └── vite.config.js
-```
+Маршруты
+Путь	Страница
+/	FirstPage: список карточек
+/second/:id	SecondPage: детали записи
+API
 
-## Дизайн-система (ориентир на экран 1535px)
-- **Фон страницы:** `#f1f5f9`, карточки и поля: `#ffffff`
-- **Основной градиент (шапка, «Добавить», «Info»):** `#4f46e5 → #2563eb`
-- **Кнопки действий:** «Изменить» (`#fffbeb` / `#b45309`), «Удалить» (`#fff1f2` / `#e11d48`)
-- **Скругления:** панель добавления — `24px`, карточки и блок деталей — `28px`, кнопки и поля — `999px` (pill)
-- **Контейнеры на 1535px:** `FirstPage` — `1024px` (сетка карточек `328×260`, шаг `20px`), `SecondPage` — `640px` (карточка `640×356`)
+Базовый адрес: https://to-dos-api.softclub.tj/api/users
 
-## API эндпоинты
-Базовый URL: `https://to-dos-api.softclub.tj/api/categories`
+Действие	Запрос	Где используется
+Список	GET /api/users	FirstPage (ответ: data.data)
+Одна запись	GET /api/users/{id}	SecondPage (ответ без обёртки data)
+Создать	POST /api/users с телом { name, age, status }	App.jsx
+Изменить	PUT /api/users/{id} с телом { name, age, status }	FirstPage (через EditModal)
+Удалить	DELETE /api/users/{id}	FirstPage (после подтверждения)
+Правила API, которые важно учитывать
+По умолчанию список возвращает только 10 записей.
+age обязателен (1–120). При создании по умолчанию отправляется 18.
+name: от 2 до 50 символов, иначе ответ 400.
+PUT заменяет запись целиком: age и status берутся у выбранной записи ({ ...editing, name }).
+Тело запроса отправляется как JSON (объект), иначе сервер отвечает 415.
+Изменяющих запросов не более 120 в минуту, иначе ответ 429.
+Возможности
+Список карточек с поиском по названию. Поиск с задержкой (debounce 600 мс), чтобы фильтрация не запускалась на каждую букву.
+Добавление записи из шапки, список обновляется через invalidateQueries.
+Редактирование названия в модальном окне (PUT), кнопка сохранения блокируется при имени короче 2 символов и во время запроса.
+Удаление с подтверждением в отдельном окне (DeleteModal), на время запроса кнопки блокируются.
+Уведомления (MUI Snackbar) об успехе и ошибке при добавлении, редактировании и удалении.
+Состояние загрузки (CircularProgress) и ошибки (Alert).
+Страница деталей: карточка с первой буквой, ID и названием, кнопка «Назад» (navigate(-1)), плавное появление (animate-rise).
+Переход с главной передаёт id в адресе и name через state.
+Переключение языка RU / EN / TJ (MUI Select), выбор сохраняется в localStorage.
+Все надписи и сообщения берутся из файлов переводов через t("блок.ключ").
+Переводы
 
-- `GET /api/categories` — список всех категорий
-- `GET /api/categories/{categoryId}` — одна категория по ID
-- `POST /api/categories` — создать категорию (`{ "name": "..." }`)
-- `PUT /api/categories` — обновить категорию (`{ "id": 1, "name": "..." }`)
-- `DELETE /api/categories?id={categoryId}` — удалить категорию
-````[cite: 2, 3, 4, 5, 6, 7, 9, 10]
+Тексты лежат в src/i18n/locales/ и разбиты на блоки: header, search, card, status, modal, secondPage, а также тексты уведомлений и окна подтверждения удаления.
+
+Тема MUI
+
+В src/theme.js задано, что текст кнопок не переводится в заглавные буквы (textTransform: "none"~~~~
