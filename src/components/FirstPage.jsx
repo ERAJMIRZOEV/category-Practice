@@ -36,12 +36,18 @@ export default function FirstPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
+
+
   const [snack, setSnack] = useState({
     open: false,
     message: "",
     severity: "success",
   });
+
   const debouncedQuery = useDebounce(searchQuery, 600);
+
+
+
 
   //Get cache
   const {
@@ -50,6 +56,9 @@ export default function FirstPage() {
     isError,
     error,
   } = useQuery({ queryKey: ["categories"], queryFn: getData });
+
+
+
 
   //Edit
   const updateMutation = useMutation({
@@ -65,6 +74,9 @@ export default function FirstPage() {
   const showSnack = (message, severity = "success") =>
     setSnack({ open: true, message, severity });
 
+
+
+
   //Удаление
   async function removeCategory(id) {
     await axios.delete(`${API}/${id}`);
@@ -78,6 +90,10 @@ export default function FirstPage() {
     },
       onError: () => showSnack(t("snackbar.deleteFailed"), "error")
   });
+
+
+
+  
 
   if (isPending) {
     return (
@@ -94,12 +110,20 @@ export default function FirstPage() {
     );
   }
 
+
+
+
+
   //Search
 
   const normalizedQuery = debouncedQuery.trim().toLowerCase();
   const filteredCategories = categories.filter((category) =>
     (category?.name ?? "").toLowerCase().includes(normalizedQuery),
   );
+
+
+
+
 
   return (
     <Container>
@@ -129,9 +153,7 @@ export default function FirstPage() {
           <CategoryCard
             dataPr={filteredCategories}
             onInfo={(category) =>
-              navigate(`/second/${category.id}`, {
-                state: { id: category.id, name: category.name },
-              })
+              navigate(`/second/${category.id}`, { state: { id: category.id, name: category.name },})
             }
             onDelete={(category) => setDeleting(category)}
             onEdit={(category) => setEditing(category)}
@@ -140,6 +162,7 @@ export default function FirstPage() {
           <p className="mt-6 text-[#616e80]">{t("search.empty")}</p>
         )}
       </div>
+
       {editing && (
         <EditModal
           category={editing}

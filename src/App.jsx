@@ -22,6 +22,9 @@ export default function App() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
+
+
+
   //Snack
   const [snack, setSnack] = useState({
     open: false,
@@ -31,6 +34,11 @@ export default function App() {
   const showSnack = (message, severity = "success") =>
     setSnack({ open: true, message, severity });
 
+
+
+
+
+  
   //Add
   const addMutation = useMutation({
     mutationFn: addCategory,

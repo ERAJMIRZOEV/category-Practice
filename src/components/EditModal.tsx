@@ -1,11 +1,23 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-export default function EditModal({ category, onClose, onSave, isSaving }) {
+import type { User } from "../types";
+
+
+interface EditModalProps {
+  category : User;
+  onClose: () => void;
+  onSave: () => void;
+  isSaving: boolean;
+}
+
+
+
+export default function EditModal({ category, onClose, onSave, isSaving }: EditModalProps) {
 
   const [name, setName] = useState(category.name);
 
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f172a]/50 backdrop-blur-xs">
@@ -15,7 +27,7 @@ export default function EditModal({ category, onClose, onSave, isSaving }) {
           <button
             type="button"
             aria-label="Закрыть"
-            onClick={onClose}
+            onClick={()=> onClose()}
             className="grid size-8 cursor-pointer place-items-center rounded-full bg-[#f1f5f9] text-[#64748b] transition hover:bg-[#e2e8f0] hover:text-[#0f172a]"
           >
             <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
@@ -35,7 +47,7 @@ export default function EditModal({ category, onClose, onSave, isSaving }) {
         <div className="mt-6 flex gap-3">
           <button
             type="button"
-            onClick={onClose}
+            onClick={()=> onClose()}
             className="h-[44px] flex-1 cursor-pointer rounded-full bg-[#f1f5f9] text-[14px] font-bold text-[#475569] transition-colors hover:bg-[#e2e8f0]"
           >
             {t("modal.cancel")}

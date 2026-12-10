@@ -1,7 +1,19 @@
 import { Button, Grid } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import { User } from "../types";
 
-export default function CategoryCard({ dataPr, onInfo, onEdit, onDelete }) {
+
+interface CategoryCardProps {
+  dataPr: User[];
+  onInfo: (user: User)=> void;
+  onEdit: (user: User)=> void;
+  onDelete: (user: User)=> void;
+
+}
+
+
+
+export default function CategoryCard({ dataPr, onInfo, onEdit, onDelete }: CategoryCardProps) {
   const { t, i18n } = useTranslation();
 
   return (
