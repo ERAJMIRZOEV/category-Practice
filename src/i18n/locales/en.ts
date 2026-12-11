@@ -45,7 +45,7 @@ export default {
     info: "Category information",
     id: "ID",
     name: "Name",
-    back: "← Back",
+    back: "Back",
     loading: "Loading...",
     error: "Error: {{message}}",
     notFound: "Category not found",

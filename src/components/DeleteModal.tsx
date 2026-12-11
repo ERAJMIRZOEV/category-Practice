@@ -1,7 +1,20 @@
 import { Dialog, Button, Typography } from "@mui/material";
 import { Trans, useTranslation } from "react-i18next";
+import type { User } from "../types";
 
-export default function DeleteModal({ category, onClose, onConfirm, isDeleting }) {
+interface DeleteModalProps {
+  category: User;
+  onClose: () => void;
+  onConfirm: () => void;
+  isDeleting: boolean;
+}
+
+export default function DeleteModal({
+  category,
+  onClose,
+  onConfirm,
+  isDeleting,
+}: DeleteModalProps) {
   const { t } = useTranslation();
 
   return (
@@ -15,11 +28,10 @@ export default function DeleteModal({ category, onClose, onConfirm, isDeleting }
         },
         "& .MuiDialog-paper": {
           width: "100%",
-          m: 2,
           maxWidth: 440,
+          m: 2,
           borderRadius: "28px",
           p: "28px",
-          m: 0,
           boxShadow: "0 24px 60px #0f172a40",
           alignItems: "center",
           textAlign: "center",
@@ -49,7 +61,7 @@ export default function DeleteModal({ category, onClose, onConfirm, isDeleting }
         </svg>
       </div>
 
-      <Typography variant="h6" fontWeight="bold" sx={{ mt: 2 }}>
+      <Typography variant="h6" sx={{ mt: 2, fontWeight: "bold" }}>
         {t("deleteModal.title")}
       </Typography>
 

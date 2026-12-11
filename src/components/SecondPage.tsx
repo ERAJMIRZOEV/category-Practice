@@ -5,23 +5,24 @@ import { useTranslation } from 'react-i18next';
 const API = 'https://to-dos-api.softclub.tj/api/users';
 import { Card, Box, Typography, Avatar, Button, Divider, Grid } from "@mui/material";
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
+import type { User } from "../types";
 
 export default function SecondPage() {
 
     const { t, i18n } = useTranslation();
 
-  const getById = async (id, signal) => {
-    const { data } = await axios.get(`${API}/${id}`, { signal });
+  const getById = async (id: string, signal: AbortSignal): Promise<User> => {
+    const { data } = await axios.get<User>(`${API}/${id}`, { signal });
     return data ?? null;
   };
 
-  const { id } = useParams();
+  const { id } = useParams<{id: string}>();
 
   const navigate = useNavigate()
 
-  const { data: category, isPending, isError, error } = useQuery({
+  const { data: category, isPending, isError, error } = useQuery<User>({
     queryKey: ['category', id],
-    queryFn: ({ signal }) => getById(id, signal),
+    queryFn: ({ signal }) => getById(id!, signal),
   });
 
   if (isPending) return <p className='text-center font-bold text-2xl mt-30'>{t("secondPage.loading")}</p>;
@@ -57,19 +58,19 @@ export default function SecondPage() {
 
       {/* Правый блок */}
       <Grid size={{ xs: 12, md: 8 }} sx={{ p: { xs: 3, md: 5 } }}>
-        <Typography variant="h5" fontWeight="bold" sx={{ mb: 2 }}>
+        <Typography variant="h5" sx={{fontWeight: "bold",}}>
           {t("secondPage.info")}
         </Typography>
 
         <Box sx={{ display: "flex", justifyContent: "space-between", py: 1.5 }}>
           <Typography color="text.secondary">{t("secondPage.id")}</Typography>
-          <Typography fontWeight="bold">{category.id}</Typography>
+          <Typography sx={{fontWeight: "bold"}}>{category.id}</Typography>
         </Box>
         <Divider />
 
         <Box sx={{ display: "flex", justifyContent: "space-between", py: 1.5 }}>
           <Typography color="text.secondary">{t("secondPage.name")}</Typography>
-          <Typography fontWeight="bold">{category.name}</Typography>
+          <Typography sx={{fontWeight: "bold"}}>{category.name}</Typography>
         </Box>
         <Divider />
 

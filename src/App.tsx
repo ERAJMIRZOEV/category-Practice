@@ -5,15 +5,16 @@ import Header from "./components/Header";
 import FirstPage from "./components/FirstPage";
 import SecondPage from "./components/SecondPage";
 import { useState } from "react";
-import { Alert, Snackbar } from "@mui/material";
-import { Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import type { NewUser } from "./types";
+import { Alert, Snackbar, type AlertColor } from "@mui/material";
+
 
 
 
 const API = "https://to-dos-api.softclub.tj/api/users";
 
-async function addCategory(newCategory) {
+async function addCategory(newCategory: NewUser) {
   const res = await axios.post(API, newCategory);
   return res.data;
 }
@@ -26,12 +27,16 @@ export default function App() {
 
 
   //Snack
-  const [snack, setSnack] = useState({
+  const [snack, setSnack] = useState<{
+    open: boolean;
+    message: string;
+    severity: AlertColor;
+  }>({
     open: false,
     message: "",
     severity: "success",
   });
-  const showSnack = (message, severity = "success") =>
+  const showSnack = (message: string, severity: AlertColor = "success") =>
     setSnack({ open: true, message, severity });
 
 
@@ -50,7 +55,7 @@ export default function App() {
   });
 
   //Add
-  const handleAddCategory = (name) => {
+  const handleAddCategory = (name: string) => {
     addMutation.mutate({ name, age: 18, status: true });
   };
 

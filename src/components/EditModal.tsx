@@ -7,7 +7,7 @@ import type { User } from "../types";
 interface EditModalProps {
   category : User;
   onClose: () => void;
-  onSave: () => void;
+  onSave: (name: string) => void;
   isSaving: boolean;
 }
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -13,19 +13,26 @@ import {
   Box,
   Snackbar,
   TextField,
+  type AlertColor,
 } from "@mui/material";
 import useDebounce from "../hooks/useDebounce";
+import type { User } from "../types";
 
 const API = "https://to-dos-api.softclub.tj/api/users";
 
 //get
-const getData = async () => {
-  const { data } = await axios.get(API);
+const getData = async (): Promise<User[]> => {
+  const { data } = await axios.get<{ data: User[] }>(API);
   return Array.isArray(data.data) ? data.data : [];
 };
 
 //edit
-async function updateCategory({ id, name, age, status }) {
+async function updateCategory({
+  id,
+  name,
+  age,
+  status,
+}: Pick<User, "id" | "name" | "age" | "status">) {
   await axios.put(`${API}/${id}`, { name, age, status });
 }
 
@@ -34,11 +41,14 @@ export default function FirstPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
-  const [editing, setEditing] = useState(null);
-  const [deleting, setDeleting] = useState(null);
+  const [editing, setEditing] = useState<User | null>(null);
+  const [deleting, setDeleting] = useState<User | null>(null);
 
-
-  const [snack, setSnack] = useState({
+  const [snack, setSnack] = useState<{
+    open: boolean;
+    message: string;
+    severity: AlertColor;
+  }>({
     open: false,
     message: "",
     severity: "success",
@@ -46,19 +56,16 @@ export default function FirstPage() {
 
   const debouncedQuery = useDebounce(searchQuery, 600);
 
-
-
-
   //Get cache
   const {
     data: categories = [],
     isPending,
     isError,
     error,
-  } = useQuery({ queryKey: ["categories"], queryFn: getData });
+  } = useQuery<User[]>({ queryKey: ["categories"], queryFn: getData });
 
-
-
+  const showSnack = (message: string, severity: AlertColor = "success") =>
+    setSnack({ open: true, message, severity });
 
   //Edit
   const updateMutation = useMutation({
@@ -71,14 +78,8 @@ export default function FirstPage() {
     onError: () => showSnack(t("snackbar.saveFailed"), "error"),
   });
 
-  const showSnack = (message, severity = "success") =>
-    setSnack({ open: true, message, severity });
-
-
-
-
   //Удаление
-  async function removeCategory(id) {
+  async function removeCategory(id: number) {
     await axios.delete(`${API}/${id}`);
   }
 
@@ -88,12 +89,8 @@ export default function FirstPage() {
       queryClient.invalidateQueries({ queryKey: ["categories"] });
       showSnack(t("snackbar.categoryDeleted"));
     },
-      onError: () => showSnack(t("snackbar.deleteFailed"), "error")
+    onError: () => showSnack(t("snackbar.deleteFailed"), "error"),
   });
-
-
-
-  
 
   if (isPending) {
     return (
@@ -110,50 +107,43 @@ export default function FirstPage() {
     );
   }
 
-
-
-
-
   //Search
-
   const normalizedQuery = debouncedQuery.trim().toLowerCase();
   const filteredCategories = categories.filter((category) =>
     (category?.name ?? "").toLowerCase().includes(normalizedQuery),
   );
 
-
-
-
-
   return (
     <Container>
       <TextField
-  fullWidth
-  value={searchQuery}
-  onChange={(e) => setSearchQuery(e.target.value)}
-  placeholder={t("search.placeholder")}
-  sx={{
-    maxWidth: 1024,
-    mt: 3,
-    "& .MuiOutlinedInput-root": {
-      height: 48,
-      borderRadius: "999px",
-      bgcolor: "white",
-      color: "#616e80",
-      "& fieldset": { borderColor: "transparent" },
-      "&:hover fieldset": { borderColor: "#ced6e1" },
-      "&.Mui-focused fieldset": { borderColor: "#ced6e1", borderWidth: 2 },
-    },
-    "& .MuiOutlinedInput-input": { pl: "24px" },
-  }}
-/>
+        fullWidth
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        placeholder={t("search.placeholder")}
+        sx={{
+          maxWidth: 1024,
+          mt: 3,
+          "& .MuiOutlinedInput-root": {
+            height: 48,
+            borderRadius: "999px",
+            bgcolor: "white",
+            color: "#616e80",
+            "& fieldset": { borderColor: "transparent" },
+            "&:hover fieldset": { borderColor: "#ced6e1" },
+            "&.Mui-focused fieldset": { borderColor: "#ced6e1", borderWidth: 2 },
+          },
+          "& .MuiOutlinedInput-input": { pl: "24px" },
+        }}
+      />
 
       <div>
         {filteredCategories.length > 0 ? (
           <CategoryCard
             dataPr={filteredCategories}
             onInfo={(category) =>
-              navigate(`/second/${category.id}`, { state: { id: category.id, name: category.name },})
+              navigate(`/second/${category.id}`, {
+                state: { id: category.id, name: category.name },
+              })
             }
             onDelete={(category) => setDeleting(category)}
             onEdit={(category) => setEditing(category)}

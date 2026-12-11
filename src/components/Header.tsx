@@ -2,9 +2,22 @@ import React, { useState } from "react";
 import Container from "./container";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
-import { Button, MenuItem, Select } from "@mui/material";
+import { Button, MenuItem, Select, SelectChangeEvent } from "@mui/material";
+import type { SubmitEvent } from "react";
 
-export default function Header({ onAddCategory, isAdding }) {
+
+
+interface HeaderProps {
+  onAddCategory?: (name: string) => void;
+  isAdding?: boolean;
+}
+
+
+
+
+
+
+export default function Header({ onAddCategory, isAdding }: HeaderProps) {
   //hooks
   const { t, i18n } = useTranslation();
   const [categoryName, setCategoryName] = useState("");
@@ -12,13 +25,13 @@ export default function Header({ onAddCategory, isAdding }) {
   //i18n
   const currentLang = (i18n.language || "ru").slice(0, 2);
 
-  const handleLangChange = (e) => {
+  const handleLangChange = (e: SelectChangeEvent  ) => {
     const nextLang = e.target.value;
     i18n.changeLanguage(nextLang);
     localStorage.setItem("lang", nextLang);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const trimmed = categoryName.trim();
     if (!trimmed) return;
